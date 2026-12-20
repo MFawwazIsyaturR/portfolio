@@ -2,7 +2,6 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import type { Project } from '../data/portfolio';
 import { lockScroll, scrollToSection } from '../lib/scroll';
-import { useSound } from '../audio/SoundProvider';
 
 interface CaseFileModalProps {
   project: Project | null;
@@ -11,7 +10,6 @@ interface CaseFileModalProps {
 
 export function CaseFileModal({ project, onClose }: CaseFileModalProps): ReactNode {
   const closeRef = useRef<HTMLButtonElement>(null);
-  const { playClick, playHover } = useSound();
 
   useEffect(() => {
     if (!project) return;
@@ -32,9 +30,15 @@ export function CaseFileModal({ project, onClose }: CaseFileModalProps): ReactNo
 
   if (!project) return null;
 
-  const blocks: Array<{ label: string; body: string }> = [
-    { label: 'The problem', body: project.caseFile.problem },
+  const opening: Array<{ label: string; body?: string }> = [
+    {
+      label: project.caseFile.overview ? 'Overview' : 'The problem',
+      body: project.caseFile.overview ?? project.caseFile.problem,
+    },
     { label: 'My role', body: project.caseFile.role },
+  ];
+
+  const closing: Array<{ label: string; body?: string }> = [
     { label: 'Technical challenges', body: project.caseFile.challenges },
     { label: 'Outcomes', body: project.caseFile.outcomes },
   ];
@@ -60,15 +64,23 @@ export function CaseFileModal({ project, onClose }: CaseFileModalProps): ReactNo
           <button
             ref={closeRef}
             type="button"
-            onClick={() => {
-              playClick();
-              onClose();
-            }}
+            onClick={onClose}
             className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-muted transition-colors hover:border-white/25 hover:text-ink"
           >
             Close
             <X className="h-3 w-3" strokeWidth={2} />
           </button>
+        </div>
+
+        <div className="border-b border-white/[0.06] bg-void/40 p-4 sm:p-6">
+          <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-void/60">
+            <img
+              src={project.image}
+              alt={`${project.title} preview`}
+              loading="lazy"
+              className="aspect-[16/9] w-full object-cover"
+            />
+          </div>
         </div>
 
         <div className="px-5 py-7 sm:px-8 sm:py-9">
@@ -92,12 +104,14 @@ export function CaseFileModal({ project, onClose }: CaseFileModalProps): ReactNo
           <p className="mt-6 text-sm leading-relaxed text-ink/80">{project.summary}</p>
 
           <div className="mt-8 space-y-7">
-            {blocks.slice(0, 2).map((block) => (
-              <section key={block.label}>
-                <h3 className="label">{block.label}</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-muted">{block.body}</p>
-              </section>
-            ))}
+            {opening.map((block) =>
+              block.body ? (
+                <section key={block.label}>
+                  <h3 className="label">{block.label}</h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-muted">{block.body}</p>
+                </section>
+              ) : null,
+            )}
 
             <section>
               <h3 className="label">Key features</h3>
@@ -111,12 +125,37 @@ export function CaseFileModal({ project, onClose }: CaseFileModalProps): ReactNo
               </ul>
             </section>
 
-            {blocks.slice(2).map((block) => (
-              <section key={block.label}>
-                <h3 className="label">{block.label}</h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-muted">{block.body}</p>
+            {project.caseFile.pipeline?.length ? (
+              <section>
+                <h3 className="label">Technical pipeline</h3>
+                <ul className="mt-3 space-y-2.5">
+                  {project.caseFile.pipeline.map((step) => (
+                    <li key={step} className="flex gap-3 text-sm leading-relaxed text-muted">
+                      <span className="mt-[7px] h-1 w-1 shrink-0 rounded-full bg-celestial/80" />
+                      {step}
+                    </li>
+                  ))}
+                </ul>
               </section>
-            ))}
+            ) : null}
+
+            {project.caseFile.stack ? (
+              <section>
+                <h3 className="label">Stack / Architecture</h3>
+                <p className="mt-2.5 font-mono text-xs leading-relaxed text-muted">
+                  {project.caseFile.stack}
+                </p>
+              </section>
+            ) : null}
+
+            {closing.map((block) =>
+              block.body ? (
+                <section key={block.label}>
+                  <h3 className="label">{block.label}</h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-muted">{block.body}</p>
+                </section>
+              ) : null,
+            )}
           </div>
 
           <div className="mt-8 border-t border-white/[0.06] pt-6">
@@ -125,7 +164,6 @@ export function CaseFileModal({ project, onClose }: CaseFileModalProps): ReactNo
               {project.tags.map((tag) => (
                 <li
                   key={tag}
-                  onMouseEnter={playHover}
                   className="rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 font-mono text-[10px] tracking-wide text-muted transition-colors hover:border-celestial/30 hover:text-ink"
                 >
                   {tag}
@@ -138,19 +176,31 @@ export function CaseFileModal({ project, onClose }: CaseFileModalProps): ReactNo
             <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted/50">
               End of case file · {project.index}
             </p>
-            <a
-              href="#section-contact"
-              onClick={(event) => {
-                event.preventDefault();
-                playClick();
-                onClose();
-                window.setTimeout(() => scrollToSection('contact'), 160);
-              }}
-              className="inline-flex items-center gap-1.5 self-start rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs text-ink transition-colors hover:border-celestial/40 hover:bg-celestial/10"
-            >
-              Ask about this project
-              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
-            </a>
+            <div className="flex flex-wrap items-center gap-2">
+              {project.github ? (
+                <a
+                  href={project.github}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs text-ink transition-colors hover:border-celestial/40 hover:bg-celestial/10"
+                >
+                  View on GitHub
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+                </a>
+              ) : null}
+              <a
+                href="#section-contact"
+                onClick={(event) => {
+                  event.preventDefault();
+                  onClose();
+                  window.setTimeout(() => scrollToSection('contact'), 160);
+                }}
+                className="inline-flex items-center gap-1.5 self-start rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-xs text-ink transition-colors hover:border-celestial/40 hover:bg-celestial/10"
+              >
+                Ask about this project
+                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.8} />
+              </a>
+            </div>
           </div>
         </div>
       </div>

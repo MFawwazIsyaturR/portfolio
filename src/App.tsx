@@ -4,14 +4,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 
 import { ObservatoryEngine } from './webgl/ObservatoryEngine';
-import { SoundProvider, useSound } from './audio/SoundProvider';
-import { PROJECTS, SECTIONS, type Project } from './data/portfolio';
+import { SECTIONS, type Project } from './data/portfolio';
 import { setLenis } from './lib/scroll';
 
 import { Navbar } from './components/Navbar';
 import { Preloader } from './components/Preloader';
-import { HudOverlay } from './components/HudOverlay';
-import { SoundControl } from './components/SoundControl';
 import { CaseFileModal } from './components/CaseFileModal';
 
 import { HeroSection } from './sections/HeroSection';
@@ -23,19 +20,14 @@ import { ContactSection } from './sections/ContactSection';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const WORK_STAGES = ['work-0', 'work-1', 'work-2'] as const;
-
 function Observatory(): ReactNode {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<ObservatoryEngine | null>(null);
+  const workSlotRef = useRef<HTMLButtonElement>(null);
 
-  const [activeSection, setActiveSection] = useState(0);
-  const [activeProject, setActiveProject] = useState(0);
   const [openProject, setOpenProject] = useState<Project | null>(null);
   const [showSkip, setShowSkip] = useState(true);
   const [booting, setBooting] = useState(true);
-
-  const { playModalOpen, playModalClose } = useSound();
 
   /* Smooth scroll: Lenis driven by the GSAP ticker. */
   useEffect(() => {
@@ -69,12 +61,13 @@ function Observatory(): ReactNode {
 
     const engine = new ObservatoryEngine(canvas, {
       reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      getWorkSlotRect: () => workSlotRef.current?.getBoundingClientRect() ?? null,
     });
     engineRef.current = engine;
 
     const triggers: ScrollTrigger[] = [];
 
-    SECTIONS.forEach((section, index) => {
+    SECTIONS.forEach((section) => {
       const element = document.getElementById(`section-${section.id}`);
       if (!element) return;
 
@@ -83,35 +76,8 @@ function Observatory(): ReactNode {
           trigger: element,
           start: 'top 55%',
           end: 'bottom 55%',
-          onEnter: () => {
-            setActiveSection(index);
-            engine.setStage(section.stage);
-          },
-          onEnterBack: () => {
-            setActiveSection(index);
-            engine.setStage(section.stage);
-          },
-        }),
-      );
-    });
-
-    PROJECTS.forEach((project, index) => {
-      const card = document.getElementById(`project-${project.id}`);
-      if (!card) return;
-
-      triggers.push(
-        ScrollTrigger.create({
-          trigger: card,
-          start: 'top 75%',
-          end: 'bottom 35%',
-          onEnter: () => {
-            setActiveProject(index);
-            engine.setStage(WORK_STAGES[index]);
-          },
-          onEnterBack: () => {
-            setActiveProject(index);
-            engine.setStage(WORK_STAGES[index]);
-          },
+          onEnter: () => engine.setStage(section.stage),
+          onEnterBack: () => engine.setStage(section.stage),
         }),
       );
     });
@@ -146,18 +112,17 @@ function Observatory(): ReactNode {
     engineRef.current?.highlightSkill(skillId);
   }, []);
 
-  const handleOpenProject = useCallback(
-    (project: Project) => {
-      playModalOpen();
-      setOpenProject(project);
-    },
-    [playModalOpen],
-  );
+  const handleOpenProject = useCallback((project: Project) => {
+    setOpenProject(project);
+  }, []);
+
+  const handleActiveProject = useCallback((index: number) => {
+    engineRef.current?.setProject(index);
+  }, []);
 
   const handleCloseProject = useCallback(() => {
-    playModalClose();
     setOpenProject(null);
-  }, [playModalClose]);
+  }, []);
 
   return (
     <div className="relative min-h-screen bg-void">
@@ -175,15 +140,17 @@ function Observatory(): ReactNode {
       <main className="relative z-10">
         <HeroSection />
         <AboutSection />
-        <WorkSection activeProject={activeProject} onOpenProject={handleOpenProject} />
+        <WorkSection
+          onOpenProject={handleOpenProject}
+          slotRef={workSlotRef}
+          onActiveProjectChange={handleActiveProject}
+        />
         <SkillsSection onHighlightSkill={handleHighlightSkill} />
         <JourneySection />
         <ContactSection />
         <div className="h-24 md:h-16" aria-hidden="true" />
       </main>
 
-      <HudOverlay activeIndex={activeSection} projectIndex={activeProject} />
-      <SoundControl />
       <CaseFileModal project={openProject} onClose={handleCloseProject} />
       {booting ? <Preloader onDone={handleBooted} /> : null}
     </div>
@@ -191,9 +158,5 @@ function Observatory(): ReactNode {
 }
 
 export default function App(): ReactNode {
-  return (
-    <SoundProvider>
-      <Observatory />
-    </SoundProvider>
-  );
+  return <Observatory />;
 }
