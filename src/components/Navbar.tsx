@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Menu, Orbit, X } from 'lucide-react';
+import { Mail, Menu, Orbit, X } from 'lucide-react';
 import { CONTACT_LINKS, NAV_ITEMS } from '../data/portfolio';
 import { scrollToSection } from '../lib/scroll';
 
@@ -86,70 +86,61 @@ export function Navbar({ showSkip, onSkipIntro }: NavbarProps): ReactNode {
         </div>
       </div>
 
-      {/* Mobile: floating pill at the bottom, with a margin. */}
-      <div className="fixed inset-x-0 bottom-4 z-50 px-4 md:hidden">
-        <div className="relative mx-auto w-full max-w-md">
-          <div
-            className={`absolute inset-x-0 bottom-full mb-2 origin-bottom overflow-hidden rounded-[1.75rem] p-2 ring-1 ring-white/10 backdrop-blur-xl transition-[opacity,transform] duration-300 ${
-              menuOpen ? 'pointer-events-auto scale-100 opacity-100' : 'pointer-events-none scale-95 opacity-0'
-            } ${shell}`}
-          >
-            <nav className="flex flex-col" aria-label="Mobile">
-              {NAV_ITEMS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => go(item.id)}
-                  className="rounded-2xl px-4 py-3 text-left text-[15px] font-medium text-white/75 transition-colors hover:bg-white/[0.06] hover:text-white"
-                >
-                  {item.label}
-                </button>
-              ))}
-              {showSkip ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    onSkipIntro();
-                  }}
-                  className="rounded-2xl px-4 py-3 text-left text-[13px] font-medium text-white/40 hover:bg-white/[0.06]"
-                >
-                  Skip intro
-                </button>
-              ) : null}
-            </nav>
-          </div>
+      {/* Mobile: one floating round menu button; no full-width bar. */}
+      <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3 md:hidden">
+        <div
+          id="mobile-menu"
+          className={`w-[min(17rem,calc(100vw-2.5rem))] origin-bottom-right overflow-hidden rounded-3xl p-2 ring-1 ring-white/10 backdrop-blur-xl transition-[opacity,transform] duration-300 ${
+            menuOpen ? 'pointer-events-auto scale-100 opacity-100' : 'pointer-events-none scale-95 opacity-0'
+          } ${shell}`}
+        >
+          <nav className="flex flex-col" aria-label="Mobile">
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => go(item.id)}
+                className="rounded-2xl px-4 py-3 text-left text-[15px] font-medium text-white/75 transition-colors hover:bg-white/[0.06] hover:text-white"
+              >
+                {item.label}
+              </button>
+            ))}
+            {showSkip ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onSkipIntro();
+                }}
+                className="rounded-2xl px-4 py-3 text-left text-[13px] font-medium text-white/40 hover:bg-white/[0.06]"
+              >
+                Skip intro
+              </button>
+            ) : null}
+          </nav>
 
-          <div
-            className={`flex items-center gap-2 rounded-full p-2 ring-1 ring-white/10 backdrop-blur-xl transition-colors duration-500 ${shell}`}
-          >
-            <button
-              type="button"
-              onClick={() => go('hero')}
-              aria-label="Back to top"
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-[#0e0f13]"
-            >
-              <Orbit className="h-4 w-4" strokeWidth={1.9} />
-            </button>
-
+          <div className="mt-1 border-t border-white/10 p-2 pt-3">
             <a
               href={`mailto:${CONTACT_LINKS.email}`}
-              className="ml-auto flex h-10 items-center rounded-full bg-white px-4 text-[13px] font-medium text-[#0e0f13]"
+              onClick={() => setMenuOpen(false)}
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white px-4 text-[13px] font-medium text-[#0e0f13] transition-colors hover:bg-white/85"
             >
+              <Mail className="h-3.5 w-3.5" strokeWidth={1.9} />
               Email
             </a>
-
-            <button
-              type="button"
-              onClick={() => setMenuOpen((open) => !open)}
-              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={menuOpen}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-white transition-colors hover:bg-white/[0.08]"
-            >
-              {menuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
           </div>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-label="Toggle menu"
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          className="grid h-12 w-12 place-items-center rounded-full bg-[#0e0f13]/90 text-white ring-1 ring-white/15 shadow-[0_18px_40px_-20px_rgba(0,0,0,0.95)] backdrop-blur-xl transition-colors duration-300 hover:bg-[#0e0f13] active:scale-95"
+        >
+          {menuOpen ? <X className="h-5 w-5" strokeWidth={1.9} /> : <Menu className="h-5 w-5" strokeWidth={1.9} />}
+        </button>
       </div>
     </>
   );
