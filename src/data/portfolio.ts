@@ -243,10 +243,10 @@ export const ARCHIVE: ArchiveItem[] = [
     date: 'Oct 2026',
   },
   {
-    id: 'lkmm-lumos',
-    title: 'LKMM Pra-TD VII FSAD "LUMOS" ITS',
+    id: 'ukm-robotics-training',
+    title: 'Pelatihan Lanjutan UKM Robotics ITS',
     description:
-      'Student leadership, organizational systems, and project management training at the Faculty of Science and Data Analytics, ITS.',
+      'Hands-on advanced training at UKM Robotics ITS covering computer vision pipelines, perception, and core robotics engineering fundamentals.',
     date: 'Nov 2026',
   },
 ];
