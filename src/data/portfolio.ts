@@ -39,19 +39,17 @@ export const PROFILE = {
 
 export interface SectionMeta {
   id: string;
-  index: string;
   label: string;
-  telemetry: string;
   stage: SectionStage;
 }
 
 export const SECTIONS: SectionMeta[] = [
-  { id: 'hero', index: '01', label: 'Home', telemetry: 'Observatory', stage: 'hero' },
-  { id: 'about', index: '02', label: 'About', telemetry: 'About', stage: 'about' },
-  { id: 'work', index: '03', label: 'Work', telemetry: 'Work', stage: 'work-0' },
-  { id: 'skills', index: '04', label: 'Skills', telemetry: 'Skills', stage: 'skills' },
-  { id: 'journey', index: '05', label: 'Journey', telemetry: 'Journey', stage: 'journey' },
-  { id: 'contact', index: '06', label: 'Contact', telemetry: 'Contact', stage: 'contact' },
+  { id: 'hero', label: 'Home', stage: 'hero' },
+  { id: 'about', label: 'About', stage: 'about' },
+  { id: 'work', label: 'Work', stage: 'work-0' },
+  { id: 'skills', label: 'Skills', stage: 'skills' },
+  { id: 'journey', label: 'Journey', stage: 'journey' },
+  { id: 'contact', label: 'Contact', stage: 'contact' },
 ];
 
 export const NAV_ITEMS = SECTIONS.map(({ id, label }) => ({ id, label }));
@@ -109,11 +107,14 @@ export const ABOUT = {
 /* ------------------------------------------------------------------ */
 
 export interface CaseFile {
-  problem: string;
+  overview?: string;
+  problem?: string;
   role: string;
   features: string[];
-  challenges: string;
-  outcomes: string;
+  pipeline?: string[];
+  stack?: string;
+  challenges?: string;
+  outcomes?: string;
 }
 
 export interface Project {
@@ -125,6 +126,9 @@ export interface Project {
   tags: string[];
   role: string;
   year: string;
+  image: string;
+  github?: string;
+  liveDemo?: string;
   caseFile: CaseFile;
 }
 
@@ -149,6 +153,7 @@ export const PROJECTS: Project[] = [
     ],
     role: 'Full-Stack Engineer',
     year: '2026',
+    image: '/images/ceksaku.png',
     caseFile: {
       problem:
         'Manual expense logging is tedious and raw transaction lists rarely translate into actionable cash-flow decisions.',
@@ -166,28 +171,34 @@ export const PROJECTS: Project[] = [
     },
   },
   {
-    id: 'energy-telemetry',
+    id: 'spiderman-ar-vision',
     index: '02 / 03',
-    title: 'Industrial Energy Telemetry System',
-    subtitle: 'Real-time IoT energy monitoring · Software Engineer Internship',
+    title: 'Spider-Man AR Vision',
+    subtitle: 'Real-time Computer Vision & AR · Python',
     summary:
-      'Enterprise energy monitoring dashboard integrating eWON industrial gateways with a migrated MySQL database for live plant telemetry.',
-    tags: ['MySQL', 'eWON Gateway', 'Real-Time Telemetry', 'Full-Stack Web', 'Linux'],
-    role: 'Software Engineer Intern · PT Smart Building Inovasi',
-    year: '2025',
+      'Real-time Computer Vision and Augmented Reality pipeline using MediaPipe Tasks API, OpenCV, and NumPy with EAR-driven animated mask lenses and 4-point homography warping.',
+    tags: ['Python', 'MediaPipe', 'OpenCV', 'NumPy'],
+    role: 'Creator · Computer Vision & AR',
+    year: '2026',
+    image: '/images/spiderman-ar-vision.jpg',
+    github: 'https://github.com/MFawwazIsyaturR/spiderman-ar-vision',
     caseFile: {
-      problem:
-        'Legacy energy monitoring storage struggled with high-frequency industrial sensor logs and lacked real-time visibility across client manufacturing sites.',
-      role: 'Software Engineer Intern at PT Smart Building Inovasi (Jun – Dec 2025) — led database migration, telemetry integration, and on-site plant deployment.',
+      overview:
+        'Overlays a procedurally rendered, dynamic Spider-Man mask onto a live webcam feed—featuring independent mechanical eye-squinting driven by facial landmark geometry—alongside real-time hand and upper-body skeletal tracking.',
+      role: 'Creator · Computer Vision & AR',
       features: [
-        'Structured relational schema in MySQL optimized for time-series power metrics.',
-        'Real-time data ingestion pipeline from eWON gateways to a live web monitoring dashboard.',
-        'On-site diagnostics and network configuration at client facilities.',
+        'Multi-Modal Landmark Tracking: Simultaneously runs MediaPipe Face Landmarker (478 3D points), Hand Landmarker (21 keypoints per hand), and Pose Landmarker (33 skeletal joints) at 30+ FPS.',
+        'Dynamic Eye Aspect Ratio (EAR) Lens Animation: Computes normalized Euclidean eyelid distances independently for both left and right eyes so lenses squint, widen, or wink in sync with facial expressions.',
+        '4-Point Perspective Homography Warping: Maps a 700×700 procedural RGBA mask onto 3D facial anchor points (forehead, left/right temples, chin) with smooth head-tilt and depth tracking.',
+        'Zero-Config Model Provisioning: Automatically downloads official Google MediaPipe `.task` model binaries (`face_landmarker.task`, `hand_landmarker.task`, `pose_landmarker_lite.task`, ~35 MB total) on first launch.',
       ],
-      challenges:
-        'Executing a zero-data-loss database migration and troubleshooting live hardware-to-server telemetry bottlenecks directly on-site in industrial environments.',
-      outcomes:
-        'Successfully deployed and stabilized real-time energy monitoring dashboards across client manufacturing plants.',
+      pipeline: [
+        'Base Texture Synthesis: 700×700 BGRA mask canvas with parametric curves for the head silhouette and quadratic Bezier curves for 12-sector symmetrical webbing.',
+        'EAR Calculation: Vertical eyelid aperture relative to horizontal eye width (`||p_upper - p_lower|| / ||p_outer - p_inner||`).',
+        'Temporal Smoothing: Exponential moving average (`alpha = 0.70`) to eliminate landmark jitter during rapid blinking.',
+        'Perspective Transformation: 3×3 homography matrix via `cv2.getPerspectiveTransform` composited via alpha blending.',
+      ],
+      stack: 'mediapipe.tasks.python.vision, opencv-contrib-python (cv2), numpy, Python 3.10–3.14',
     },
   },
   {
@@ -200,6 +211,7 @@ export const PROJECTS: Project[] = [
     tags: ['React', 'TypeScript', 'Tailwind CSS', 'REST API'],
     role: 'Frontend Web Development Staff · RDK 48 ITS',
     year: '2026',
+    image: '/images/rdk48.jpg',
     caseFile: {
       problem:
         'Annual campus-wide events require fast, mobile-first registration flows capable of handling sudden spikes in student traffic without form friction.',
@@ -308,7 +320,6 @@ export const SKILL_DEFINITIONS: SkillDefinition[] = [
       ['Three.js', 'bright'],
       ['GSAP', 'bright'],
       ['Lenis', 'dim'],
-      ['Web Audio API', 'dim'],
     ],
   },
   {
@@ -326,6 +337,9 @@ export const SKILL_DEFINITIONS: SkillDefinition[] = [
     category: 'ai',
     items: [
       ['Google Gemini AI API', 'bright'],
+      ['OpenCV', 'bright'],
+      ['MediaPipe', 'bright'],
+      ['NumPy', 'bright'],
       ['Midtrans Payment Gateway', 'bright'],
       ['Zod', 'bright'],
       ['JWT', 'bright'],
@@ -465,7 +479,7 @@ export const JOURNEY: JourneyEntry[] = [
     title: 'This Observatory',
     organization: 'Personal engineering',
     description:
-      'Rebuilt personal portfolio as an interactive 3D WebGL observatory powered by Three.js, GSAP, Lenis, and procedural Web Audio.',
+      'Rebuilt personal portfolio as an interactive 3D WebGL observatory powered by Three.js, GSAP, and Lenis.',
     active: true,
   },
 ];
