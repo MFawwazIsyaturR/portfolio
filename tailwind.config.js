@@ -19,10 +19,6 @@ export default {
         label: '0.24em',
       },
       keyframes: {
-        statusPulse: {
-          '0%, 100%': { opacity: '1', transform: 'scale(1)' },
-          '50%': { opacity: '0.45', transform: 'scale(0.82)' },
-        },
         haloPulse: {
           '0%, 100%': { opacity: '0.35' },
           '50%': { opacity: '0.7' },
@@ -38,7 +34,6 @@ export default {
         },
       },
       animation: {
-        statusPulse: 'statusPulse 2.4s ease-in-out infinite',
         haloPulse: 'haloPulse 5s ease-in-out infinite',
         scrollHint: 'scrollHint 2s ease-in-out infinite',
         riseIn: 'riseIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) both',

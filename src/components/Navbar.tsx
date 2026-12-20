@@ -2,7 +2,6 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Menu, Orbit, X } from 'lucide-react';
 import { CONTACT_LINKS, NAV_ITEMS } from '../data/portfolio';
 import { scrollToSection } from '../lib/scroll';
-import { useSound } from '../audio/SoundProvider';
 
 interface NavbarProps {
   showSkip: boolean;
@@ -14,7 +13,6 @@ const LINKS = NAV_ITEMS.filter((item) => item.id !== 'contact' && item.id !== 'h
 export function Navbar({ showSkip, onSkipIntro }: NavbarProps): ReactNode {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const { playClick, playHover } = useSound();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -33,7 +31,6 @@ export function Navbar({ showSkip, onSkipIntro }: NavbarProps): ReactNode {
 
   const go = (id: string) => {
     setMenuOpen(false);
-    playClick();
     scrollToSection(id);
   };
 
@@ -51,7 +48,6 @@ export function Navbar({ showSkip, onSkipIntro }: NavbarProps): ReactNode {
           <button
             type="button"
             onClick={() => go('hero')}
-            onMouseEnter={playHover}
             aria-label="Back to top"
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-[#0e0f13] transition-transform duration-300 hover:scale-[1.04]"
           >
@@ -64,7 +60,6 @@ export function Navbar({ showSkip, onSkipIntro }: NavbarProps): ReactNode {
                 key={item.id}
                 type="button"
                 onClick={() => go(item.id)}
-                onMouseEnter={playHover}
                 className="rounded-full px-3.5 py-2 text-sm font-medium text-white/65 transition-colors duration-300 hover:text-white"
               >
                 {item.label}
@@ -75,10 +70,7 @@ export function Navbar({ showSkip, onSkipIntro }: NavbarProps): ReactNode {
           {showSkip ? (
             <button
               type="button"
-              onClick={() => {
-                playClick();
-                onSkipIntro();
-              }}
+              onClick={onSkipIntro}
               className="mx-1 hidden rounded-full px-3 py-2 text-xs font-medium text-white/40 transition-colors hover:text-white/80 xl:inline-flex"
             >
               Skip intro
@@ -87,7 +79,6 @@ export function Navbar({ showSkip, onSkipIntro }: NavbarProps): ReactNode {
 
           <a
             href={`mailto:${CONTACT_LINKS.email}`}
-            onMouseEnter={playHover}
             className="ml-1 flex h-11 items-center rounded-full bg-white px-5 text-sm font-medium text-[#0e0f13] transition-colors duration-300 hover:bg-white/85"
           >
             {CONTACT_LINKS.email}
@@ -118,7 +109,6 @@ export function Navbar({ showSkip, onSkipIntro }: NavbarProps): ReactNode {
                 <button
                   type="button"
                   onClick={() => {
-                    playClick();
                     setMenuOpen(false);
                     onSkipIntro();
                   }}
@@ -151,10 +141,7 @@ export function Navbar({ showSkip, onSkipIntro }: NavbarProps): ReactNode {
 
             <button
               type="button"
-              onClick={() => {
-                playClick();
-                setMenuOpen((open) => !open);
-              }}
+              onClick={() => setMenuOpen((open) => !open)}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={menuOpen}
               className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-white transition-colors hover:bg-white/[0.08]"

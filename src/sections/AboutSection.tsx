@@ -1,11 +1,8 @@
 import type { ReactNode } from 'react';
 import { ABOUT } from '../data/portfolio';
 import { Reveal } from '../components/Reveal';
-import { useSound } from '../audio/SoundProvider';
 
 export function AboutSection(): ReactNode {
-  const { playHover } = useSound();
-
   return (
     <section
       id="section-about"
@@ -53,7 +50,6 @@ export function AboutSection(): ReactNode {
             {ABOUT.pillars.map((pillar, index) => (
               <Reveal key={pillar.id} delay={index * 0.08}>
                 <article
-                  onMouseEnter={playHover}
                   className="group relative overflow-hidden rounded-2xl border border-white/[0.07] bg-panel/45 p-6 backdrop-blur-md transition-colors duration-500 hover:border-celestial/25 hover:bg-panel/60 sm:p-7"
                 >
                   <div className="flex items-center justify-between">

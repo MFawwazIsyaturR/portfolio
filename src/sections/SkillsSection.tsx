@@ -1,17 +1,13 @@
 import type { ReactNode } from 'react';
 import { SKILL_CATEGORIES, SKILLS_BY_CATEGORY, type SkillNode } from '../data/portfolio';
 import { Reveal } from '../components/Reveal';
-import { useSound } from '../audio/SoundProvider';
 
 interface SkillsSectionProps {
   onHighlightSkill: (skillId: string | null) => void;
 }
 
 export function SkillsSection({ onHighlightSkill }: SkillsSectionProps): ReactNode {
-  const { playHover } = useSound();
-
   const handleEnter = (skill: SkillNode) => {
-    playHover();
     onHighlightSkill(skill.id);
   };
 

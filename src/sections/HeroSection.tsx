@@ -2,11 +2,8 @@ import type { ReactNode } from 'react';
 import { ArrowDown, ArrowUpRight, Github, Linkedin } from 'lucide-react';
 import { CONTACT_LINKS, HERO } from '../data/portfolio';
 import { scrollToSection } from '../lib/scroll';
-import { useSound } from '../audio/SoundProvider';
 
 export function HeroSection(): ReactNode {
-  const { playClick, playHover } = useSound();
-
   return (
     <section
       id="section-hero"
@@ -32,11 +29,7 @@ export function HeroSection(): ReactNode {
           <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
             <button
               type="button"
-              onClick={() => {
-                playClick();
-                scrollToSection('work');
-              }}
-              onMouseEnter={playHover}
+              onClick={() => scrollToSection('work')}
               className="btn-primary group"
             >
               {HERO.primaryCta}
@@ -44,11 +37,7 @@ export function HeroSection(): ReactNode {
             </button>
             <button
               type="button"
-              onClick={() => {
-                playClick();
-                scrollToSection('contact');
-              }}
-              onMouseEnter={playHover}
+              onClick={() => scrollToSection('contact')}
               className="btn-ghost"
             >
               {HERO.secondaryCta}
@@ -60,7 +49,6 @@ export function HeroSection(): ReactNode {
               href={CONTACT_LINKS.github}
               target="_blank"
               rel="noreferrer noopener"
-              onMouseEnter={playHover}
               className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.12em] text-muted transition-colors hover:text-ink"
             >
               <Github className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -70,7 +58,6 @@ export function HeroSection(): ReactNode {
               href={CONTACT_LINKS.linkedin}
               target="_blank"
               rel="noreferrer noopener"
-              onMouseEnter={playHover}
               className="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-[0.12em] text-muted transition-colors hover:text-ink"
             >
               <Linkedin className="h-3.5 w-3.5" strokeWidth={1.6} />
@@ -80,10 +67,7 @@ export function HeroSection(): ReactNode {
 
           <button
             type="button"
-            onClick={() => {
-              playClick();
-              scrollToSection('about');
-            }}
+            onClick={() => scrollToSection('about')}
             className="mt-14 inline-flex animate-scrollHint items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-muted/60 transition-colors hover:text-celestial"
           >
             {HERO.scrollHint}

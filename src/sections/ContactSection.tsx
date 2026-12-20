@@ -16,7 +16,6 @@ import {
   type ContactCard,
 } from '../data/portfolio';
 import { Reveal } from '../components/Reveal';
-import { useSound } from '../audio/SoundProvider';
 
 const CARD_ICONS: Record<ContactCard['id'], typeof Mail> = {
   github: Github,
@@ -26,7 +25,6 @@ const CARD_ICONS: Record<ContactCard['id'], typeof Mail> = {
 };
 
 export function ContactSection(): ReactNode {
-  const { playClick, playConfirm, playHover } = useSound();
   const [toast, setToast] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -47,15 +45,13 @@ export function ContactSection(): ReactNode {
         setToast('Copy is blocked in this browser');
       }
 
-      playConfirm();
-
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => {
         setToast(null);
         setCopiedId(null);
       }, 2200);
     },
-    [playConfirm],
+    [],
   );
 
   return (
@@ -82,10 +78,8 @@ export function ContactSection(): ReactNode {
                 <a
                   href={`mailto:${CONTACT_LINKS.email}`}
                   onClick={() => {
-                    playClick();
                     void copyValue('email-primary', 'email address', CONTACT_LINKS.email);
                   }}
-                  onMouseEnter={playHover}
                   className="btn-primary group"
                 >
                   <Mail className="h-4 w-4" strokeWidth={1.8} />
@@ -119,7 +113,6 @@ export function ContactSection(): ReactNode {
                           href={card.href}
                           target={card.id === 'email' ? undefined : '_blank'}
                           rel="noreferrer noopener"
-                          onMouseEnter={playHover}
                           aria-label={`Open ${card.label}`}
                           className="rounded-full p-1 text-muted/40 transition-colors hover:text-celestial"
                         >
@@ -133,7 +126,6 @@ export function ContactSection(): ReactNode {
                     <button
                       type="button"
                       onClick={() => {
-                        playClick();
                         void copyValue(card.id, card.label, card.copyValue);
                       }}
                       className="mt-4 inline-flex items-center gap-1.5 self-start rounded-full border border-white/[0.08] px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-muted/70 transition-colors hover:border-celestial/30 hover:text-ink"
